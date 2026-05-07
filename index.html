@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-wivdth, initial-scale=1" />
+        <title>Un fetch</title>
+        <style>
+
+            *,
+            *::before,
+            *::after {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            :root {
+                --texto: #000;
+                --fondo: #eee;
+                --blanco: #fff;
+                --fuente: "Helvetica", sans-serif;
+            }
+
+            body {
+                font-family: Helvetica, Arial, sans-serif;
+                background-image: url(https://c7.alamy.com/comp/2XB04KB/stars-on-white-background-seamless-pattern-texture-2XB04KB.jpg);
+            }
+            svg#escondido {
+                display: none;
+            }
+
+            div#contenedor {
+                width: 100%;
+                max-width: 600px;
+                margin: 5% auto;
+                box-shadow: 0 0 3px rgba(200, 200, 200, 0.5);
+                padding: 3%;
+                background: #fad4eb;
+            }
+
+            h1 {
+                font-family: helvetica;
+                text-align: center;
+                font-size: calc(1rem + 2vw + 2vh);
+                margin: 3vw auto;
+
+                /*line-height: 2vw;*/
+            }
+
+            ol,
+            ul {
+                list-style-position: inside;
+                list-style: none;
+                width: 100%;
+                margin: 1rem 0;
+                border-top: 1px solid silver;
+            }
+
+            ol li {
+                border-bottom: 1px solid silver;
+                padding: 0.5rem 0;
+            }
+
+            ol li:last-child {
+                border-bottom: 3px solid silver;
+            }
+
+            ol li a {
+                text-decoration: none;
+                color: var(--texto);
+                transition: all ease 0.5s;
+            }
+
+            ol li a:hover {
+                letter-spacing: 0.1rem;
+                transition: all ease 0.5s;
+            }
+
+            ol li a:nth-child(1) {
+                display: inline-block;
+                width: 50%;
+            }
+
+            ol li a[target="_blank"] {
+                margin-left: 1rem;
+            }
+
+            figure {
+                width: 80%;
+                margin: 10% auto;
+            }
+
+            @keyframes nombre {
+                0% {
+                    fill: #ffffff;
+                    transform: rotate(359deg);
+                }
+                100% {
+                    fill: #00;
+                }
+            }
+
+            figure svg use[href="#bien"] {
+                animation: nombre 2s infinite alternate;
+                transform-origin: center 25%;
+            }
+            figure svg use[href="#mal"] {
+                animation: nombre 4s infinite alternate;
+                transform-origin: center 75%;
+            }
+
+            /* Móvil: se muestra #first, se oculta #second */
+            #first {
+                display: block;
+            }
+
+            #second {
+                display: none;
+            }
+
+            /* Pantallas desde 600px: se oculta #first, se muestra #second */
+            @media screen and (min-width: 600px) {
+                #first {
+                    display: none;
+                }
+
+                #second {
+                    display: block;
+                }
+
+                figure svg use[href="#bien"] {
+                    transform-origin: 25% center;
+                }
+
+                figure svg use[href="#mal"] {
+                    transform-origin: 75% center;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" id="escondido">
+            <symbol id="bien" width="16" height="16" viewBox="0 0 16 16">
+                <path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z" />
+            </symbol>
+            <symbol id="mal" width="16" height="16" viewBox="0 0 16 16">
+                <path d="M2.866 14.85c-.078.444.36.791.746.593l4.39-2.256 4.389 2.256c.386.198.824-.149.746-.592l-.83-4.73 3.522-3.356c.33-.314.16-.888-.282-.95l-4.898-.696L8.465.792a.513.513 0 0 0-.927 0L5.354 5.12l-4.898.696c-.441.062-.612.636-.283.95l3.523 3.356-.83 4.73zm4.905-2.767-3.686 1.894.694-3.957a.56.56 0 0 0-.163-.505L1.71 6.745l4.052-.576a.53.53 0 0 0 .393-.288L8 2.223l1.847 3.658a.53.53 0 0 0 .393.288l4.052.575-2.906 2.77a.56.56 0 0 0-.163.506l.694 3.957-3.686-1.894a.5.5 0 0 0-.461 0z" />
+            </symbol>
+        </svg>
+        <div id="contenedor">
+            <h1>Hola mundo</h1>
+            <ol id="estudiantes"></ol>
+
+            <figure id="first">
+                <svg viewBox="0 0 16 32">
+                    <use href="#bien" />
+                    <use href="#mal" y="16" />
+                </svg>
+            </figure>
+
+            <figure id="second">
+                <svg viewBox="0 0 32 16">
+                    <use href="#bien" />
+                    <use href="#mal" x="16" />
+                </svg>
+            </figure>
+        </div>
+        <script>
+            fetch("https://raw.githubusercontent.com/profesorfaco/opr/refs/heads/main/clase-07/registros.json")
+                .then((respuesta) => {
+                    if (!respuesta.ok) {
+                        throw new Error("Error HTTP: " + respuesta.status);
+                    }
+                    return respuesta.json();
+                })
+                .then((datos) => {
+                    var trabajo = datos;
+                    console.log("Datos recibidos:", trabajo);
+                    const donde = document.getElementById("estudiantes");
+                    //repita
+                    trabajo.forEach((x) => {
+                        var cuantos = [];
+                        if (x.uno != "") {
+                            cuantos.push(x.uno);
+                        }
+                        if (x.dos != "") {
+                            cuantos.push(x.dos);
+                        }
+                        if (x.tres != "") {
+                            cuantos.push(x.tres);
+                        }
+                        if (x.cuatro != "") {
+                            cuantos.push(x.cuatro);
+                        }
+                        if (x.seis != "") {
+                            cuantos.push(x.seis);
+                        }
+                        if (x.siete != "") {
+                            cuantos.push(x.siete);
+                        }
+                        donde.innerHTML += `<li><a href="${x.cuenta}">${x.nombre}</a> ${estrellitas(cuantos)}</li>`;
+                    });
+                    function estrellitas(n) {
+                        var armado = "";
+                        n.forEach((e) => {
+                            if (e[1]) {
+                                armado += `<a href="${e[0]}" target="_blank"><svg width="16" height="16" viewBox="0 0 16 16"><use href="#bien" fill="#00"/></svg></a>`;
+                            } else {
+                                armado += `<a href="${e[0]}" target="_blank"><svg width="16" height="16" viewBox="0 0 16 16"><use href="#mal" fill="#ffffff"/></svg></a>`;
+                            }
+                        });
+                        return armado;
+                    }
+                })
+                .catch((error) => {
+                    console.error("Algo salió mal:", error);
+                });
+        </script>
+    </body>
+</html>
